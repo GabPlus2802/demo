@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Feliz Cumpleaños Francesca 🎂</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html, body {
+  width:100%;
+  height:100%;
+  overflow-x:hidden;
+}
+.app{font-family:'Quicksand',sans-serif;min-height:100vh;overflow:hidden;position:relative}
+.scene{width:100%;min-height:100vh;position:relative}
+
+/* ===== DOOR SCENE ===== */
+#doorScene{
+  background:linear-gradient(180deg,#1a0a12 0%,#3d1030 40%,#6b1a4a 80%,#8b2252 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:40px 20px;position:relative;overflow:hidden;
+}
+.stars-bg{position:absolute;inset:0;pointer-events:none}
+.door-container{display:flex;gap:clamp(8px,3vw,28px);align-items:flex-end;justify-content:center;position:relative;z-index:10;flex-wrap:wrap}
+.door-wrapper{display:flex;flex-direction:column;align-items:center;gap:12px}
+.door-hint{
+  font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:#f9a8d4;animation:hint-pulse 1.8s ease-in-out infinite;
+}
+@keyframes hint-pulse{0%,100%{opacity:0.5;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.door-svg-wrap{cursor:pointer;transition:transform 0.2s;filter:drop-shadow(0 0 18px rgba(249,168,212,0.4))}
+.door-svg-wrap:hover{transform:scale(1.04);filter:drop-shadow(0 0 28px rgba(249,168,212,0.7))}
+.door-svg-wrap.opened .door-panel-l{transform-origin:left center;animation:open-left 1.2s cubic-bezier(0.4,0,0.2,1) forwards}
+.door-svg-wrap.opened .door-panel-r{transform-origin:right center;animation:open-right 1.2s cubic-bezier(0.4,0,0.2,1) forwards}
+@keyframes open-left{to{transform:perspective(400px) rotateY(-85deg) scaleX(0.18)}}
+@keyframes open-right{to{transform:perspective(400px) rotateY(85deg) scaleX(0.18)}}
+.door-prompt{
+  color:#fce7f3;font-family:'Dancing Script',cursive;font-size:clamp(22px,5vw,34px);
+  text-align:center;margin-bottom:24px;z-index:10;position:relative;
+  text-shadow:0 0 20px rgba(249,168,212,0.6);
+  animation:glow-text 3s ease-in-out infinite;
+}
+@keyframes glow-text{0%,100%{text-shadow:0 0 20px rgba(249,168,212,0.4)}50%{text-shadow:0 0 36px rgba(249,168,212,0.9),0 0 60px rgba(236,72,153,0.4)}}
+.door-subtitle{color:#f9a8d4;font-size:14px;letter-spacing:3px;text-transform:uppercase;margin-top:20px;z-index:10;position:relative;opacity:0.75}
+
+/* ===== COUNTDOWN ===== */
+#countdownScene{
+  display:none;
+  background:linear-gradient(160deg,#1a0a12 0%,#3d1030 60%,#6b1a4a 100%);
+  min-height:100vh;align-items:center;justify-content:center;flex-direction:column;
+  position:relative;overflow:hidden;padding:40px 20px;
+}
+.cd-ring{
+  width:clamp(180px,40vw,260px);height:clamp(180px,40vw,260px);border-radius:50%;
+  border:4px solid #f9a8d4;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  position:relative;z-index:10;
+  box-shadow:0 0 0 12px rgba(249,168,212,0.08), 0 0 0 24px rgba(249,168,212,0.04);
+  animation:ring-breathe 1s ease-in-out infinite;
+}
+@keyframes ring-breathe{0%,100%{box-shadow:0 0 0 12px rgba(249,168,212,0.08),0 0 0 24px rgba(249,168,212,0.04)}50%{box-shadow:0 0 0 18px rgba(249,168,212,0.15),0 0 0 36px rgba(249,168,212,0.07)}}
+#cdNumber{
+  font-family:'Dancing Script',cursive;font-size:clamp(90px,20vw,130px);
+  color:#fce7f3;line-height:1;
+  animation:cd-pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  text-shadow:0 0 30px rgba(249,168,212,0.7);
+}
+@keyframes cd-pop{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+.cd-label{color:#f9a8d4;font-size:14px;letter-spacing:3px;text-transform:uppercase;font-weight:600}
+.cd-msg{color:#fce7f3;font-family:'Dancing Script',cursive;font-size:clamp(20px,5vw,30px);margin-top:28px;text-align:center;z-index:10;opacity:0;animation:fade-in 0.5s ease forwards}
+@keyframes fade-in{to{opacity:1}}
+
+/* ===== MAIN CELEBRATION ===== */
+#mainScene{
+  display:none;
+  background:linear-gradient(160deg,#fff0f5 0%,#ffe4ef 40%,#ffd6ea 70%,#ffc2df 100%);
+  min-height:100vh;overflow:hidden;position:relative;flex-direction:column;
+  padding-bottom:60px;
+}
+.particle,.heart-fly,.balloon-el,.sparkle-el{position:absolute;pointer-events:none}
+@keyframes fall{0%{transform:translateY(-60px) rotate(0deg);opacity:.9}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+@keyframes heart-float{0%{transform:translateY(110vh) scale(.6);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-80px) scale(1.1) rotate(20deg);opacity:0}}
+@keyframes balloon-sway{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-28px) rotate(4deg)}}
+@keyframes sparkle-tw{0%,100%{transform:scale(.3) rotate(0deg);opacity:.2}50%{transform:scale(1.2) rotate(45deg);opacity:1}}
+
+.main-header{text-align:center;padding:44px 20px 16px;position:relative;z-index:10}
+.main-title{font-family:'Dancing Script',cursive;font-size:clamp(48px,10vw,88px);color:#c2185b;line-height:1.1;text-shadow:3px 3px 0 #f8bbd0;animation:pulse-title 3s ease-in-out infinite}
+@keyframes pulse-title{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.main-name{font-family:'Dancing Script',cursive;font-size:clamp(62px,13vw,108px);color:#ad1457;display:block;text-shadow:4px 4px 0 #f48fb1;animation:shimmer 4s ease-in-out infinite}
+@keyframes shimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.main-sub{font-size:17px;color:#e91e8c;margin-top:8px;letter-spacing:4px;text-transform:uppercase;font-weight:600;opacity:.85}
+
+.cake-row{display:flex;justify-content:center;align-items:flex-end;gap:clamp(12px,4vw,40px);margin:24px 0 8px;position:relative;z-index:10;flex-wrap:wrap}
+.cake-anim{animation:cake-bounce 2.5s ease-in-out infinite}
+@keyframes cake-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.teddy-anim{animation:teddy-sway 2.8s ease-in-out infinite}
+@keyframes teddy-sway{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+.flame-anim{animation:flicker .45s ease-in-out infinite alternate;transform-origin:bottom center}
+@keyframes flicker{0%{transform:scaleX(1) scaleY(1)}100%{transform:scaleX(.82) scaleY(1.18) translateX(1px)}}
+
+/* floating icons */
+.float-icons{position:relative;height:140px;margin:10px 0;z-index:10;overflow:hidden}
+.ficon{
+  position:absolute;font-size:clamp(28px,6vw,44px);
+  animation:ficon-float ease-in-out infinite alternate;
+  filter:drop-shadow(0 4px 8px rgba(194,24,91,.2));
+}
+@keyframes ficon-float{
+  0%{transform:translateY(0px) rotate(-6deg) scale(1)}
+  100%{transform:translateY(-22px) rotate(6deg) scale(1.08)}
+}
+
+.msg-card{
+  margin:20px auto 0;max-width:580px;width:90%;
+  background:rgba(255,255,255,.84);
+  border:2.5px solid #f48fb1;border-radius:28px;
+  padding:26px 30px;text-align:center;position:relative;z-index:10;
+  animation:card-in .9s ease both .5s;
+}
+@keyframes card-in{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.msg-card p{font-size:clamp(14px,3vw,17px);line-height:1.8;color:#5d1049;font-weight:500}
+.msg-card .sig{margin-top:16px;font-family:'Dancing Script',cursive;font-size:clamp(22px,5vw,30px);color:#c2185b}
+.footer-txt{margin:24px auto 0;text-align:center;font-size:13px;color:#c2185b;letter-spacing:3px;font-weight:700;text-transform:uppercase;opacity:.7;position:relative;z-index:10;animation:card-in 1.5s ease both 1s}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ===== DOOR SCENE ===== -->
+<div id="doorScene" class="scene" style="display:flex">
+  <canvas id="starCanvas" class="stars-bg" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+  <div class="door-prompt">✨ Hay una sorpresa esperándote... ✨</div>
+  <div class="door-container">
+    <div class="door-wrapper">
+      <div class="door-hint">&#9835; toca para abrir &#9835;</div>
+      <div class="door-svg-wrap" id="doorLeft" onclick="openDoors()">
+        <svg width="clamp(130px,28vw,200px)" height="clamp(200px,42vw,300px)" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" style="width:clamp(130px,28vw,200px);height:auto">
+          <defs>
+            <linearGradient id="dg1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#c2185b"/>
+              <stop offset="100%" stop-color="#880e4f"/>
+            </linearGradient>
+            <linearGradient id="dg2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f8bbd0"/>
+              <stop offset="100%" stop-color="#f48fb1"/>
+            </linearGradient>
+          </defs>
+          <!-- frame -->
+          <rect x="2" y="2" width="196" height="296" rx="14" fill="#4a0028" stroke="#f9a8d4" stroke-width="3"/>
+          <!-- panel left -->
+          <g class="door-panel-l">
+            <rect x="8" y="8" width="184" height="284" rx="10" fill="url(#dg1)"/>
+            <!-- ornamental border -->
+            <rect x="16" y="16" width="168" height="268" rx="8" fill="none" stroke="#f9a8d4" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <!-- center diamond -->
+            <rect x="76" y="116" width="48" height="48" rx="4" fill="none" stroke="#f9a8d4" stroke-width="2" transform="rotate(45 100 140)"/>
+            <rect x="84" y="124" width="32" height="32" rx="3" fill="none" stroke="#fce7f3" stroke-width="1" transform="rotate(45 100 140)"/>
+            <!-- roses -->
+            <circle cx="52" cy="80" r="14" fill="#e91e8c" opacity=".7"/>
+            <circle cx="52" cy="80" r="9" fill="#f06292"/>
+            <circle cx="52" cy="80" r="5" fill="#fce4ec"/>
+            <circle cx="148" cy="80" r="14" fill="#e91e8c" opacity=".7"/>
+            <circle cx="148" cy="80" r="9" fill="#f06292"/>
+            <circle cx="148" cy="80" r="5" fill="#fce4ec"/>
+            <circle cx="52" cy="214" r="14" fill="#e91e8c" opacity=".7"/>
+            <circle cx="52" cy="214" r="9" fill="#f06292"/>
+            <circle cx="52" cy="214" r="5" fill="#fce4ec"/>
+            <circle cx="148" cy="214" r="14" fill="#e91e8c" opacity=".7"/>
+            <circle cx="148" cy="214" r="9" fill="#f06292"/>
+            <circle cx="148" cy="214" r="5" fill="#fce4ec"/>
+            <!-- F letter -->
+            <text x="100" y="154" text-anchor="middle" font-family="Dancing Script,cursive" font-size="52" font-weight="700" fill="#fce7f3" opacity=".9">F</text>
+            <!-- knob -->
+            <circle cx="155" cy="148" r="9" fill="url(#dg2)" stroke="#fce7f3" stroke-width="1.5"/>
+            <circle cx="155" cy="148" r="4" fill="#c2185b"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div style="color:#f9a8d4;font-family:'Dancing Script',cursive;font-size:clamp(30px,8vw,52px);padding-bottom:30px;z-index:10">&#38;</div>
+    <div class="door-wrapper">
+      <div class="door-hint">&#9835; toca para abrir &#9835;</div>
+      <div class="door-svg-wrap" id="doorRight" onclick="openDoors()">
+        <svg width="clamp(130px,28vw,200px)" height="clamp(200px,42vw,300px)" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" style="width:clamp(130px,28vw,200px);height:auto">
+          <defs>
+            <linearGradient id="dg3" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#880e4f"/>
+              <stop offset="100%" stop-color="#c2185b"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="196" height="296" rx="14" fill="#4a0028" stroke="#f9a8d4" stroke-width="3"/>
+          <g class="door-panel-r">
+            <rect x="8" y="8" width="184" height="284" rx="10" fill="url(#dg3)"/>
+            <rect x="16" y="16" width="168" height="268" rx="8" fill="none" stroke="#f9a8d4" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <rect x="76" y="116" width="48" height="48" rx="4" fill="none" stroke="#f9a8d4" stroke-width="2" transform="rotate(45 100 140)"/>
+            <rect x="84" y="124" width="32" height="32" rx="3" fill="none" stroke="#fce7f3" stroke-width="1" transform="rotate(45 100 140)"/>
+            <circle cx="52" cy="80" r="14" fill="#9c27b0" opacity=".7"/>
+            <circle cx="52" cy="80" r="9" fill="#ce93d8"/>
+            <circle cx="52" cy="80" r="5" fill="#f3e5f5"/>
+            <circle cx="148" cy="80" r="14" fill="#9c27b0" opacity=".7"/>
+            <circle cx="148" cy="80" r="9" fill="#ce93d8"/>
+            <circle cx="148" cy="80" r="5" fill="#f3e5f5"/>
+            <circle cx="52" cy="214" r="14" fill="#9c27b0" opacity=".7"/>
+            <circle cx="52" cy="214" r="9" fill="#ce93d8"/>
+            <circle cx="52" cy="214" r="5" fill="#f3e5f5"/>
+            <circle cx="148" cy="214" r="14" fill="#9c27b0" opacity=".7"/>
+            <circle cx="148" cy="214" r="9" fill="#ce93d8"/>
+            <circle cx="148" cy="214" r="5" fill="#f3e5f5"/>
+            <text x="100" y="154" text-anchor="middle" font-family="Dancing Script,cursive" font-size="52" font-weight="700" fill="#fce7f3" opacity=".9">&#10084;</text>
+            <circle cx="45" cy="148" r="9" fill="#f48fb1" stroke="#fce7f3" stroke-width="1.5"/>
+            <circle cx="45" cy="148" r="4" fill="#c2185b"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="door-subtitle">&#10022; &nbsp; Para Francesca &nbsp; &#10022;</div>
+</div>
+
+<!-- ===== COUNTDOWN SCENE ===== -->
+<div id="countdownScene" class="scene">
+  <canvas id="cdStars" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+  <div class="cd-ring" style="z-index:10">
+    <div id="cdNumber">3</div>
+    <div class="cd-label">preparada?</div>
+  </div>
+  <div id="cdMsg" class="cd-msg" style="opacity:0"></div>
+</div>
+
+<!-- ===== MAIN CELEBRATION SCENE ===== -->
+<div id="mainScene" class="scene">
+  <div id="pContainer" style="position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden"></div>
+  <div id="heartContainer" style="position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden"></div>
+  <div id="balloonContainer" style="position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden"></div>
+  <div id="sparkleContainer" style="position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden"></div>
+
+  <div class="main-header">
+    <div class="main-title">&#10024; &#161;Feliz Cumplea&#241;os! &#10024;</div>
+    <span class="main-name">Francesca</span>
+    <div class="main-sub">&#9825; &nbsp; Tu d&#237;a m&#225;s especial &nbsp; &#9825;</div>
+  </div>
+
+  <div class="cake-row">
+    <div class="teddy-anim">
+      <svg width="110" height="145" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="38" r="18" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/>
+        <circle cx="28" cy="38" r="11" fill="#fce4ec"/>
+        <circle cx="92" cy="38" r="18" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/>
+        <circle cx="92" cy="38" r="11" fill="#fce4ec"/>
+        <circle cx="60" cy="58" r="36" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/>
+        <ellipse cx="41" cy="66" rx="9" ry="6" fill="#f48fb1" opacity=".5"/>
+        <ellipse cx="79" cy="66" rx="9" ry="6" fill="#f48fb1" opacity=".5"/>
+        <circle cx="47" cy="52" r="6" fill="#fff" stroke="#c2185b" stroke-width="1.5"/>
+        <circle cx="73" cy="52" r="6" fill="#fff" stroke="#c2185b" stroke-width="1.5"/>
+        <circle cx="49" cy="53" r="3" fill="#880e4f"/>
+        <circle cx="75" cy="53" r="3" fill="#880e4f"/>
+        <circle cx="50" cy="51" r="1.5" fill="#fff"/>
+        <circle cx="76" cy="51" r="1.5" fill="#fff"/>
+        <ellipse cx="60" cy="63" rx="6" ry="4" fill="#c2185b"/>
+        <path d="M52 70 Q60 78 68 70" stroke="#c2185b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M46 28 Q54 22 60 28 Q66 22 74 28" stroke="#e91e8c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="28" r="4" fill="#e91e8c"/>
+        <ellipse cx="60" cy="118" rx="34" ry="32" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/>
+        <ellipse cx="22" cy="108" rx="14" ry="22" fill="#f8bbd0" stroke="#f06292" stroke-width="2" transform="rotate(-15 22 108)"/>
+        <ellipse cx="98" cy="108" rx="14" ry="22" fill="#f8bbd0" stroke="#f06292" stroke-width="2" transform="rotate(15 98 108)"/>
+        <path d="M52 112 Q60 104 68 112 Q74 118 60 128 Q46 118 52 112Z" fill="#e91e8c" opacity=".85"/>
+        <ellipse cx="46" cy="145" rx="14" ry="10" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/>
+        <ellipse cx="74" cy="145" rx="14" ry="10" fill="#f8bbd0" stroke="#f06292" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div class="cake-anim">
+      <svg width="clamp(140px,35vw,188px)" height="auto" viewBox="0 0 188 225" xmlns="http://www.w3.org/2000/svg" style="width:clamp(140px,35vw,188px)">
+        <rect x="54" y="30" width="12" height="38" rx="6" fill="#f06292"/>
+        <rect x="82" y="18" width="12" height="50" rx="6" fill="#ce93d8"/>
+        <rect x="110" y="30" width="12" height="38" rx="6" fill="#f8bbd0"/>
+        <g class="flame-anim"><ellipse cx="60" cy="24" rx="5" ry="9" fill="#ffeb3b" opacity=".95"/><ellipse cx="60" cy="23" rx="3" ry="6" fill="#ff9800"/><ellipse cx="60" cy="21" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame-anim" style="animation-delay:.15s"><ellipse cx="88" cy="12" rx="5" ry="9" fill="#ffeb3b" opacity=".95"/><ellipse cx="88" cy="11" rx="3" ry="6" fill="#ff9800"/><ellipse cx="88" cy="9" rx="1.5" ry="3" fill="#fff"/></g>
+        <g class="flame-anim" style="animation-delay:.3s"><ellipse cx="116" cy="24" rx="5" ry="9" fill="#ffeb3b" opacity=".95"/><ellipse cx="116" cy="23" rx="3" ry="6" fill="#ff9800"/><ellipse cx="116" cy="21" rx="1.5" ry="3" fill="#fff"/></g>
+        <rect x="36" y="68" width="116" height="42" rx="12" fill="#f48fb1"/>
+        <rect x="36" y="68" width="116" height="14" rx="12" fill="#f8bbd0"/>
+        <path d="M54 82 Q58 95 62 82" fill="#fff" opacity=".8"/>
+        <path d="M82 82 Q86 97 90 82" fill="#fff" opacity=".8"/>
+        <path d="M110 82 Q114 95 118 82" fill="#fff" opacity=".8"/>
+        <circle cx="60" cy="100" r="5" fill="#e91e8c"/>
+        <circle cx="94" cy="98" r="6" fill="#ad1457"/>
+        <circle cx="128" cy="100" r="5" fill="#e91e8c"/>
+        <rect x="18" y="110" width="152" height="50" rx="14" fill="#f06292"/>
+        <rect x="18" y="110" width="152" height="17" rx="14" fill="#f8bbd0"/>
+        <path d="M36 127 Q42 144 48 127" fill="#fff" opacity=".8"/>
+        <path d="M68 127 Q74 146 80 127" fill="#fff" opacity=".8"/>
+        <path d="M98 127 Q104 144 110 127" fill="#fff" opacity=".8"/>
+        <path d="M128 127 Q134 146 140 127" fill="#fff" opacity=".8"/>
+        <path d="M52 140 Q58 133 64 140 Q67 144 58 151 Q49 144 52 140Z" fill="#fff" opacity=".9"/>
+        <path d="M86 138 Q92 131 98 138 Q101 143 92 149 Q83 143 86 138Z" fill="#fce4ec" opacity=".9"/>
+        <path d="M118 140 Q124 133 130 140 Q133 144 124 151 Q115 144 118 140Z" fill="#fff" opacity=".9"/>
+        <rect x="6" y="160" width="176" height="54" rx="16" fill="#c2185b"/>
+        <rect x="6" y="160" width="176" height="19" rx="16" fill="#e91e8c"/>
+        <path d="M22 179 Q29 200 36 179" fill="#fff" opacity=".75"/>
+        <path d="M56 179 Q63 201 70 179" fill="#fff" opacity=".75"/>
+        <path d="M90 179 Q97 201 104 179" fill="#fff" opacity=".75"/>
+        <path d="M124 179 Q131 200 138 179" fill="#fff" opacity=".75"/>
+        <path d="M155 179 Q162 201 169 179" fill="#fff" opacity=".75"/>
+        <rect x="26" y="188" width="15" height="5" rx="2.5" fill="#f8bbd0" transform="rotate(-20 26 188)"/>
+        <rect x="58" y="191" width="15" height="5" rx="2.5" fill="#fce4ec" transform="rotate(15 58 191)"/>
+        <rect x="90" y="186" width="15" height="5" rx="2.5" fill="#f48fb1" transform="rotate(-10 90 186)"/>
+        <rect x="122" y="189" width="15" height="5" rx="2.5" fill="#fce4ec" transform="rotate(25 122 189)"/>
+        <rect x="150" y="187" width="15" height="5" rx="2.5" fill="#f8bbd0" transform="rotate(-30 150 187)"/>
+        <ellipse cx="94" cy="214" rx="90" ry="10" fill="#f8bbd0" stroke="#f48fb1" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <div class="teddy-anim" style="animation-delay:.7s;transform:scaleX(-1)">
+      <svg width="110" height="145" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="28" cy="38" r="18" fill="#ce93d8" stroke="#9c27b0" stroke-width="2"/>
+        <circle cx="28" cy="38" r="11" fill="#f3e5f5"/>
+        <circle cx="92" cy="38" r="18" fill="#ce93d8" stroke="#9c27b0" stroke-width="2"/>
+        <circle cx="92" cy="38" r="11" fill="#f3e5f5"/>
+        <circle cx="60" cy="58" r="36" fill="#ce93d8" stroke="#9c27b0" stroke-width="2"/>
+        <ellipse cx="41" cy="66" rx="9" ry="6" fill="#ba68c8" opacity=".5"/>
+        <ellipse cx="79" cy="66" rx="9" ry="6" fill="#ba68c8" opacity=".5"/>
+        <circle cx="47" cy="52" r="6" fill="#fff" stroke="#6a1b9a" stroke-width="1.5"/>
+        <circle cx="73" cy="52" r="6" fill="#fff" stroke="#6a1b9a" stroke-width="1.5"/>
+        <circle cx="49" cy="53" r="3" fill="#4a148c"/>
+        <circle cx="75" cy="53" r="3" fill="#4a148c"/>
+        <circle cx="50" cy="51" r="1.5" fill="#fff"/>
+        <circle cx="76" cy="51" r="1.5" fill="#fff"/>
+        <ellipse cx="60" cy="63" rx="6" ry="4" fill="#7b1fa2"/>
+        <path d="M52 70 Q60 78 68 70" stroke="#7b1fa2" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M46 28 Q54 22 60 28 Q66 22 74 28" stroke="#9c27b0" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="28" r="4" fill="#9c27b0"/>
+        <ellipse cx="60" cy="118" rx="34" ry="32" fill="#ce93d8" stroke="#9c27b0" stroke-width="2"/>
+        <ellipse cx="22" cy="108" rx="14" ry="22" fill="#ce93d8" stroke="#9c27b0" stroke-width="2" transform="rotate(-15 22 108)"/>
+        <ellipse cx="98" cy="108" rx="14" ry="22" fill="#ce93d8" stroke="#9c27b0" stroke-width="2" transform="rotate(15 98 108)"/>
+        <path d="M52 112 Q60 104 68 112 Q74 118 60 128 Q46 118 52 112Z" fill="#e91e8c" opacity=".85"/>
+        <ellipse cx="46" cy="145" rx="14" ry="10" fill="#ce93d8" stroke="#9c27b0" stroke-width="2"/>
+        <ellipse cx="74" cy="145" rx="14" ry="10" fill="#ce93d8" stroke="#9c27b0" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- FLOATING MAKEUP ICONS -->
+  <div class="float-icons" id="floatIconsRow"></div>
+
+  <div class="msg-card">
+    <p>
+      Hoy el mundo entero brilla un poquito m&#225;s<br>porque t&#250; naciste en &#233;l. &#127800;<br><br>
+      Que este d&#237;a est&#233; lleno de todo lo que m&#225;s te gusta:<br>
+      momentos m&#225;gicos, risas que no paran,<br>
+      y todo el amor que tan merecida tienes. &#128150;<br><br>
+      Eres absolutamente maravillosa, <strong>Francesca</strong>.<br>
+      Hoy y siempre. &#10024;
+    </p>
+    <div class="sig">Con todo el cari&#241;o del mundo &#127872;</div>
+  </div>
+  <div class="footer-txt">&#9825; &nbsp; Que todos tus sue&#241;os se hagan realidad &nbsp; &#9825;</div>
+</div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---- STARFIELD on door/cd scenes ----
+function drawStars(canvasId){
+  const c = $(canvasId); if(!c) return;
+  const ctx = c.getContext('2d');
+  const parent = c.parentElement;
+  c.width = parent.offsetWidth||window.innerWidth; 
+  c.height = parent.offsetHeight||window.innerHeight;
+  for(let i=0;i<160;i++){
+    const x=Math.random()*c.width, y=Math.random()*c.height;
+    const r=Math.random()*1.8+0.3;
+    const alpha=Math.random()*0.8+0.2;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,220,240,${alpha})`; ctx.fill();
+  }
+  // big sparkle stars
+  for(let i=0;i<18;i++){
+    const x=Math.random()*c.width, y=Math.random()*c.height;
+    ctx.save(); ctx.translate(x,y);
+    ctx.fillStyle='rgba(249,168,212,0.9)';
+    for(let s=0;s<4;s++){
+      ctx.rotate(Math.PI/4);
+      ctx.fillRect(-1,-8,2,16);
+    }
+    ctx.restore();
+  }
+}
+drawStars('starCanvas');
+
+// Redraw stars on resize
+window.addEventListener('resize', () => {
+  if(document.getElementById('doorScene').style.display !== 'none') drawStars('starCanvas');
+  if(document.getElementById('countdownScene').style.display !== 'none') drawStars('cdStars');
+});
+
+let doorsOpened=false;
+
+function openDoors(){
+  if(doorsOpened) return;
+  doorsOpened=true;
+  $('doorLeft').classList.add('opened');
+  $('doorRight').classList.add('opened');
+  setTimeout(startCountdown, 1300);
+}
+
+// ---- COUNTDOWN ----
+const cdMessages=['&#127800; &#161;Prepara tu coraz&#243;n! &#127800;','&#10024; &#161;Casi casi! &#10024;','&#9825; &#161;All&#225; vamos! &#9825;'];
+function startCountdown(){
+  $('doorScene').style.display='none';
+  const cd=$('countdownScene'); cd.style.display='flex';
+  drawStars('cdStars');
+  let n=3;
+  $('cdNumber').textContent=n;
+  const interval=setInterval(()=>{
+    n--;
+    if(n<=0){
+      clearInterval(interval);
+      $('cdMsg').innerHTML='&#127873; &#161;&#161;Sorpresa!! &#127873;';
+      $('cdMsg').style.animation='none';
+      $('cdMsg').style.opacity='1';
+      setTimeout(showMain,900);
+    } else {
+      const el=$('cdNumber');
+      el.style.animation='none';
+      void el.offsetWidth;
+      el.style.animation='cd-pop 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+      el.textContent=n;
+    }
+  },1000);
+}
+
+// ---- MAIN SCENE ----
+function showMain(){
+  $('countdownScene').style.display='none';
+  const ms=$('mainScene'); ms.style.display='flex';
+  buildParticles();
+  buildHearts();
+  buildBalloons();
+  buildSparkles();
+  buildFloatingIcons();
+  ms.addEventListener('click',burstOnClick);
+}
+
+const COLORS=['#f48fb1','#f06292','#e91e8c','#c2185b','#ce93d8','#fff9c4','#ffe0b2','#ffffff','#fce4ec'];
+
+function buildParticles(){
+  const c=$('pContainer');
+  for(let i=0;i<55;i++){
+    const p=document.createElement('div'); p.className='particle';
+    const sz=Math.random()*10+5;
+    Object.assign(p.style,{
+      width:sz+'px',height:sz+'px',
+      left:Math.random()*100+'%',
+      background:COLORS[Math.floor(Math.random()*COLORS.length)],
+      animationName:'fall',
+      animationDuration:(Math.random()*6+5)+'s',
+      animationDelay:(Math.random()*8)+'s',
+      animationTimingFunction:'linear',
+      animationIterationCount:'infinite',
+      borderRadius:Math.random()<.5?'50%':'3px'
+    });
+    c.appendChild(p);
+  }
+}
+
+function buildHearts(){
+  const c=$('heartContainer');
+  const emojis=['❤️','💕','💗','💓','💖','💝','🩷'];
+  for(let i=0;i<20;i++){
+    const h=document.createElement('div'); h.className='heart-fly';
+    h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    Object.assign(h.style,{
+      left:Math.random()*95+'%',
+      fontSize:(Math.random()*16+14)+'px',
+      animationName:'heart-float',
+      animationDuration:(Math.random()*7+6)+'s',
+      animationDelay:(Math.random()*10)+'s',
+      animationTimingFunction:'linear',
+      animationIterationCount:'infinite'
+    });
+    c.appendChild(h);
+  }
+}
+
+const BALLOON_COLORS=[['#f48fb1','#c2185b'],['#ce93d8','#7b1fa2'],['#fff9c4','#f9a825'],['#f8bbd0','#e91e8c'],['#fff','#f06292']];
+function buildBalloons(){
+  const c=$('balloonContainer');
+  for(let i=0;i<10;i++){
+    const [fill,stroke]=BALLOON_COLORS[i%BALLOON_COLORS.length];
+    const el=document.createElement('div'); el.className='balloon-el';
+    const sz=Math.random()*20+40;
+    Object.assign(el.style,{
+      left:Math.random()*90+'%',
+      bottom:(Math.random()*30+5)+'%',
+      width:sz+'px',
+      animationName:'balloon-sway',
+      animationDuration:(Math.random()*4+4)+'s',
+      animationDelay:(Math.random()*4)+'s',
+      animationTimingFunction:'ease-in-out',
+      animationIterationCount:'infinite',
+      animationDirection:'alternate'
+    });
+    el.innerHTML=`<svg viewBox="0 0 52 85" xmlns="http://www.w3.org/2000/svg" width="${sz}" height="auto">
+      <ellipse cx="26" cy="28" rx="22" ry="27" fill="${fill}" stroke="${stroke}" stroke-width="1.5" opacity=".92"/>
+      <path d="M26 55 Q29 67 26 85" stroke="${stroke}" stroke-width="1.5" fill="none"/>
+      <ellipse cx="18" cy="20" rx="5" ry="7" fill="#fff" opacity=".35"/>
+    </svg>`;
+    c.appendChild(el);
+  }
+}
+
+function buildSparkles(){
+  const c=$('sparkleContainer');
+  for(let i=0;i<20;i++){
+    const s=document.createElement('div'); s.className='sparkle-el';
+    const sz=Math.random()*18+10;
+    const col=Math.random()<.5?'#e91e8c':'#ce93d8';
+    Object.assign(s.style,{
+      left:Math.random()*95+'%',top:Math.random()*95+'%',
+      width:sz+'px',height:sz+'px',
+      animationName:'sparkle-tw',
+      animationDuration:(Math.random()*3+2)+'s',
+      animationDelay:(Math.random()*4)+'s',
+      animationTimingFunction:'ease-in-out',
+      animationIterationCount:'infinite'
+    });
+    s.innerHTML=`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L13.5 10.5L22 12L13.5 13.5L12 22L10.5 13.5L2 12L10.5 10.5Z" fill="${col}" opacity=".9"/></svg>`;
+    c.appendChild(s);
+  }
+}
+
+// ---- FLOATING ICONS ----
+const ICONS=[
+  {e:'💄',label:'labial',delay:0,left:'8%'},
+  {e:'💅',label:'esmalte',delay:0.4,left:'22%'},
+  {e:'🌸',label:'rubor',delay:0.8,left:'36%'},
+  {e:'✨',label:'brillos',delay:1.2,left:'50%'},
+  {e:'👑',label:'corona',delay:1.6,left:'64%'},
+  {e:'🌹',label:'rosas',delay:2.0,left:'78%'},
+  {e:'💋',label:'beso',delay:0.6,left:'91%'},
+];
+
+function buildFloatingIcons(){
+  const row=$('floatIconsRow');
+  ICONS.forEach(({e,label,delay,left})=>{
+    const wrap=document.createElement('div');
+    wrap.className='ficon';
+    wrap.style.left=left;
+    wrap.style.bottom='10px';
+    wrap.style.animationDuration=(Math.random()*2+3)+'s';
+    wrap.style.animationDelay=delay+'s';
+    wrap.title=label;
+    wrap.textContent=e;
+    row.appendChild(wrap);
+  });
+}
+
+// ---- CLICK BURST ----
+function burstOnClick(e){
+  const ms=$('mainScene');
+  const rect=ms.getBoundingClientRect();
+  for(let i=0;i<10;i++){
+    const b=document.createElement('div');
+    const col=COLORS[Math.floor(Math.random()*COLORS.length)];
+    Object.assign(b.style,{
+      position:'absolute',
+      left:(e.clientX-rect.left)+'px',
+      top:(e.clientY-rect.top)+'px',
+      width:'10px',height:'10px',
+      borderRadius:'50%',
+      background:col,
+      pointerEvents:'none',
+      zIndex:'999'
+    });
+    ms.appendChild(b);
+    const angle=(i/10)*Math.PI*2;
+    const dist=Math.random()*70+30;
+    b.animate([
+      {transform:'translate(-5px,-5px) scale(1)',opacity:1},
+      {transform:`translate(${Math.cos(angle)*dist-5}px,${Math.sin(angle)*dist-5}px) scale(0)`,opacity:0}
+    ],{duration:700,easing:'ease-out',fill:'forwards'}).onfinish=()=>b.remove();
+  }
+}
+</script>
+</body>
+</html>
